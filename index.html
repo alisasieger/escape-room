@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Escape Room</title>
+<style>
+  body { background: #111; color: #fff; font-family: Arial; text-align: center; padding: 50px;}
+  .box { background: #222; padding: 30px; border-radius: 10px; max-width: 600px; margin: auto; box-shadow: 0 0 15px cyan;}
+  button { padding: 10px 20px; margin: 5px; cursor: pointer; background: cyan; border: none;}
+  button:hover { background: #00aaaa;}
+  input { padding: 10px; width: 60%; margin-top: 10px;}
+  #result { font-weight: bold; margin-top: 15px;}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h1>🧩 Escape Room</h1>
+<p id="question"></p>
+<div id="choices"></div>
+<p id="result"></p>
+<div id="codeEntry" style="display:none;">
+  <p>Enter your 8-letter code to escape:</p>
+  <input id="finalCode" placeholder="ABCDEFGH">
+  <br><button onclick="checkFinalCode()">Escape!</button>
+  <p id="escapeResult"></p>
+</div>
+</div>
+
+<script>
+const questions = [
+  { q:"1) Law of Large Numbers?", c:["A","B","C","D"], answer:"B", letter:"L" },
+  { q:"2) If P(A)=0 will it never happen?", c:["True","False"], answer:"False", letter:"A" },
+  { q:"3) Events that can't happen together?", c:["A","B","C","D"], answer:"C", letter:"W" },
+  { q:"4) Complement rule P(not A)=?", c:["1-P(A)","P(A)-1","P(A)+1"], answer:"1-P(A)", letter:"N" },
+  { q:"5) Sock problem independent?", c:["A","B","C","D"], answer:"C", letter:"E" },
+  { q:"6) Probability of 2 heads in 3 flips?", c:["0.234","0.375","0.505","0.676"], answer:"0.375", letter:"S" },
+  { q:"7) SD increases or decreases with bigger sample?", c:["Increase","Decrease"], answer:"Decrease", letter:"C" },
+  { q:"8) 85% test, 20% prevalence probability?", c:["0.2","0.4","0.6","0.8"], answer:"0.6", letter:"O" }
+];
+
+let current = 0;
+let code = "";
+
+function loadQuestion() {
+  if(current < questions.length){
+    document.getElementById("question").innerText = questions[current].q;
+    let choicesHTML = "";
+    questions[current].c.forEach(opt => {
+      choicesHTML += `<button onclick="selectAnswer('${opt}')">${opt}</button>`;
+    });
+    document.getElementById("choices").innerHTML = choicesHTML;
+    document.getElementById("result").innerText = "";
+  } else {
+    document.getElementById("question").style.display="none";
+    document.getElementById("choices").style.display="none";
+    document.getElementById("result").style.display="none";
+    document.getElementById("codeEntry").style.display="block";
+  }
+}
+
+function selectAnswer(ans){
+  if(ans.toLowerCase() === questions[current].answer.toLowerCase()){
+    code += questions[current].letter;
+    document.getElementById("result").innerText = `✅ Correct! Letter earned: ${questions[current].letter}`;
+    current++;
+    setTimeout(loadQuestion, 1000);
+  } else {
+    document.getElementById("result").innerText = "❌ Wrong! Try again.";
+  }
+}
+
+function checkFinalCode(){
+  const userCode = document.getElementById("finalCode").value.toUpperCase().trim();
+  if(userCode === code){
+    document.getElementById("escapeResult").innerHTML = "🎉 Congratulations! You escaped!";
+  } else {
+    document.getElementById("escapeResult").innerText = "❌ Wrong code! Check your letters.";
+  }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
